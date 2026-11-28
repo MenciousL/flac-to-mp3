@@ -1,0 +1,36 @@
+{
+  "name": "flac-to-mp3",
+  "version": "1.0.0",
+  "description": "本地运行的音频转换工具：网易云 NCM / QQ 音乐 MFLAC·MGG·QMC 解密 + FLAC/WAV/APE 等一键转 MP3，自带网页界面与批量命令行",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/test-qmc.js",
+    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.js",
+    "batch": "node batch-convert.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "flac",
+    "mp3",
+    "ncm",
+    "mflac",
+    "mgg",
+    "qmc",
+    "netease",
+    "qqmusic",
+    "audio",
+    "converter",
+    "ffmpeg",
+    "transcode"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^1.4.5-lts.1"
+  }
+}

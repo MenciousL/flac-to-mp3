@@ -1,0 +1,517 @@
+﻿
+
+    
+        
+        
+        
+        
+        
+
+        
+
+        tc_tea 0.2.1 - Docs.rs(function() {
+    function applyTheme(theme) {
+        if (theme) {
+            document.documentElement.dataset.docsRsTheme = theme;
+        }
+    }
+
+    window.addEventListener("storage", ev => {
+        if (ev.key === "rustdoc-theme") {
+            applyTheme(ev.newValue);
+        }
+    });
+
+    // see ./storage-change-detection.html for details
+    window.addEventListener("message", ev => {
+        if (ev.data && ev.data.storage && ev.data.storage.key === "rustdoc-theme") {
+            applyTheme(ev.data.storage.value);
+        }
+    });
+
+    applyTheme(window.localStorage.getItem("rustdoc-theme"));
+})();
+        
+    
+
+    
+
+    
+        
+            
+
+                
+                
+                    
+                    Docs.rs
+                
+    
+        
+        {
+            "name": "tc_tea",
+            "version": "0.2.1"
+        }
+    
+            
+                
+                tc_tea-0.2.1
+            
+        
+                
+                    
+                    Platform
+                
+
+                
+                
+            x86_64-unknown-linux-gnu
+        
+            
+                
+                    
+                    Feature flags
+                
+            
+        
+    
+
+                
+                
+
+                
+                    
+                        docs.rs
+                         About docs.rs Badges Builds Metadata Shorthand URLs Download Rustdoc JSON Build queue Privacy policy
+                        
+                    
+                
+                
+                        Rust
+                        
+                            Rust website
+                            The Book
+
+                            Standard Library API Reference
+
+                            Rust by Example
+
+                            The Cargo Guide
+
+                            Clippy Documentation
+                        
+                    
+                
+                
+                
+                    
+                        
+                    
+
+                    
+                    
+                    
+                
+            
+        
+    
+
+    
+    
+        
+            
+                
+
+                
+                
+                    tc_tea 0.2.1
+                    
+                
+
+                
+                Rusty implementation of Tencent's varient of TEA (tc_tea).
+
+
+                
+                    
+                        
+                        
+                                
+                                 Crate
+                            
+                        
+
+                        
+                        
+                            
+                                
+                                 Source
+                            
+                        
+
+                        
+                        
+                            
+                                
+                                 Builds
+                            
+                        
+
+                        
+                        
+                            
+                                
+                                Feature flags
+                            
+                        
+                    
+                
+            
+                     Documentation
+                
+    
+
+    
+        
+            
+                
+                    
+                        
+                        
+                            
+                                 Hide files
+                            
+                        
+                        
+                                 ..
+                            
+                                
+                                
+                                    
+                                    cbc.rs
+                                
+                            
+                                
+                                
+                                    
+                                    ecb.rs
+                                
+                            
+                                
+                                
+                                    
+                                    ecb_impl.rs
+                                
+                            
+                                
+                                
+                                    
+                                    lib.rs
+                                
+                            
+                
+            
+
+            
+                
+                    
+                
+                
+                    1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+
+                    //! _Tencent modified TEA_ (tc_tea) is a variant of the standard TEA (Tiny Encryption Algorithm).
+//!
+//! Notably, it uses a different round number and uses a "tweaked" CBC mode.
+
+use byteorder::{ByteOrder, BE};
+use thiserror::Error;
+
+pub mod cbc;
+pub mod ecb;
+mod ecb_impl;
+
+#[derive(Error, Debug, PartialEq)]
+pub enum TcTeaError {
+    #[error("Key size mismatch. Required 16 bytes, got {0} bytes")]
+    KeyTooShort(usize),
+    #[error("Cipher text size invalid. {0} mod 8 != 0.")]
+    InvalidDataSize(usize),
+    #[error("Decrypt buffer size too small, it should be at least {0} bytes (actual={1} bytes).")]
+    DecryptBufferTooSmall(usize, usize),
+    #[error("Encrypt buffer size too small, it should be at least {0} bytes (actual={1} bytes).")]
+    EncryptBufferTooSmall(usize, usize),
+    #[error("Invalid data padding")]
+    InvalidPadding,
+    #[error("Slice error.")]
+    SliceError,
+}
+
+/// Calculate expected size of encrypted data.
+///
+/// `body_size` is the size of data you'd like to encrypt.
+pub fn get_encrypted_size(body_size: usize) -> usize {
+    let len = cbc::FIXED_PADDING_LEN + body_size;
+    let pad_len = (8 - (len & 0b0111)) & 0b0111;
+    len + pad_len
+}
+
+/// Parse key to u32 array
+pub fn parse_key(key: &[u8]) -> Result<[u32; 4], TcTeaError> {
+    let key_chunks = match key.len() {
+        16 => key.chunks(4),
+        key_length => Err(TcTeaError::KeyTooShort(key_length))?,
+    };
+
+    let mut parsed = [0u32; 4];
+    for (key, key_chunk) in parsed.iter_mut().zip(key_chunks) {
+        *key = BE::read_u32(key_chunk);
+    }
+    Ok(parsed)
+}
+
+/// Generate salt for encryption function (or fixed salt if we are not using them)
+fn generate_salt() -> [u8; 10] {
+    #[cfg(not(feature = "random"))]
+    {
+        // Chosen by fair dice roll.
+        // Guaranteed to be random.
+        [0xA5, 0x6E, 0x35, 0xBC, 0x7C, 0x31, 0x04, 0x55, 0xA0, 0xBF]
+    }
+
+    #[cfg(feature = "random")]
+    {
+        use rand::RngCore;
+        use rand::prelude::*;
+        
+        let mut salt = [0u8; 10];
+
+        #[cfg(not(feature = "random_secure"))]
+        rand_pcg::Pcg32::from_entropy().fill_bytes(&mut salt);
+
+        #[cfg(feature = "random_secure")]
+        rand_chacha::ChaCha20Rng::from_entropy().fill_bytes(&mut salt);
+
+        salt
+    }
+}
+
+/// Encrypts given plain text using tc_tea.
+///
+/// # Panics
+///
+/// If random number generator fails, it will panic.
+pub fn encrypt<T, K>(plaintext: T, key: K) -> Result<Vec<u8>, TcTeaError>
+where
+    T: AsRef<[u8]>,
+    K: AsRef<[u8]>,
+{
+    encrypt_with_salt(plaintext, key, &generate_salt())
+}
+
+/// Encrypts given plain text using tc_tea.
+///
+/// # Panics
+///
+/// If random number generator fails, it will panic.
+pub fn encrypt_with_salt<T, K>(plaintext: T, key: K, salt: &[u8; 10]) -> Result<Vec<u8>, TcTeaError>
+where
+    T: AsRef<[u8]>,
+    K: AsRef<[u8]>,
+{
+    let key = parse_key(key.as_ref())?;
+    let plaintext = plaintext.as_ref();
+    let cipher_len = get_encrypted_size(plaintext.len());
+    let mut cipher = vec![0u8; cipher_len];
+    cbc::encrypt(&mut cipher, plaintext, &key, &salt)?;
+    Ok(cipher)
+}
+
+/// Decrypts tc_tea encrypted data.
+pub fn decrypt<T, K>(encrypted: T, key: K) -> Result<Vec<u8>, TcTeaError>
+where
+    T: AsRef<[u8]>,
+    K: AsRef<[u8]>,
+{
+    let key = parse_key(key.as_ref())?;
+    let encrypted = encrypted.as_ref();
+    let mut plain = vec![0u8; encrypted.len()];
+    let result = cbc::decrypt(&mut plain, encrypted, &key)?;
+    Ok(Vec::from(result))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_calc_encrypted_size() {
+        assert_eq!(get_encrypted_size(0), 16);
+        assert_eq!(get_encrypted_size(1), 16);
+        assert_eq!(get_encrypted_size(6), 16);
+
+        assert_eq!(get_encrypted_size(7), 24);
+        assert_eq!(get_encrypted_size(14), 24);
+        assert_eq!(get_encrypted_size(15), 32);
+    }
+
+    #[test]
+    fn test_sanity_test() -> Result<(), TcTeaError> {
+        let key = b"43218765dcbahgfe";
+        let message = b"this is a test message.";
+        let cipher = encrypt(message, key)?;
+        let plain = decrypt(cipher, key)?;
+        assert_eq!(message, plain.as_slice());
+
+        Ok(())
+    }
+}
+
+                
+    
+        
+    
+

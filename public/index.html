@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音频 → MP3 转换工具（支持网易云 NCM / QQ音乐 MFLAC）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="nav">
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="logo-badge">⏺</span>
+      <span class="logo-text">音频转换站</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-chip">🔥 网易云 NCM · QQ音乐 MFLAC/MGG · FLAC 等</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <section class="card upload-card" id="dropZone">
+    <div class="upload-icon">📂</div>
+    <p class="upload-title">拖拽音频文件到这里，或</p>
+    <button id="pickBtn" class="btn primary">选择文件（可多选）</button>
+    <input type="file" id="fileInput" accept=".flac,.wav,.ape,.m4a,.aac,.ogg,.opus,.wma,.mp3,.ncm,.mflac,.mflac0,.mflac1,.mflach,.mgg,.mgg0,.mgg1,.mggl,.mmp4,.qmc0,.qmc2,.qmc3,.qmcflac,.qmcogg" multiple hidden>
+    <p class="hint">支持：<b>NCM</b>（网易云）、<b>MFLAC / MGG / QMC*</b>（QQ音乐）／ FLAC / WAV / APE / M4A / AAC / OGG / OPUS / WMA / MP3</p>
+  </section>
+
+  <section class="card options-card">
+    <label for="bitrate">输出码率：</label>
+    <select id="bitrate">
+      <option value="320k" selected>320 kbps（高质量）</option>
+      <option value="256k">256 kbps</option>
+      <option value="192k">192 kbps（标准）</option>
+      <option value="128k">128 kbps（小体积）</option>
+    </select>
+    <button id="convertBtn" class="btn accent" disabled>开始转换</button>
+    <button id="clearBtn" class="btn ghost">清空列表</button>
+  </section>
+
+  <section class="card folder-card">
+    <div class="folder-row">
+      <label for="outputDirSel">📁 输出文件夹：</label>
+      <select id="outputDirSel">
+        <option value="">加载中...</option>
+      </select>
+      <button id="browseBtn" class="btn primary mini">选择文件夹...</button>
+      <button id="customDirBtn" class="btn ghost mini">手动输入</button>
+    </div>
+    <div class="folder-row" id="customDirRow" style="display:none">
+      <input type="text" id="customDirInput" placeholder="例如 D:\Music\mp3（不存在会自动创建）">
+      <button id="useCustomDirBtn" class="btn primary mini">使用此路径</button>
+    </div>
+  </section>
+
+  <section class="card advanced-card">
+    <div class="adv-head" id="advToggle">
+      <span>⚙️ QQ 音乐密钥设置（仅新版 mflac / mgg 需要）</span>
+      <span class="adv-arrow" id="advArrow">展开 ▾</span>
+    </div>
+    <div id="advBody" style="display:none">
+      <p class="hint" id="qqStatus">正在检测 QQ 音乐状态...</p>
+      <div class="folder-row">
+        <label for="ekeyInput">解密密钥 ekey：</label>
+        <input type="text" id="ekeyInput" placeholder="粘贴 ekey（Base64），留空则尝试自动获取">
+      </div>
+      <p class="hint">
+        QQ 音乐新版（≥19.57）下载的 mflac/mgg <b>密钥不在文件里</b>，需要联网获取。若本机已安装并<b>登录</b> QQ 音乐，
+        工具会自动读取凭据并获取密钥；否则可在此手动粘贴 ekey，或用旧版 QQ 音乐重新下载。
+      </p>
+    </div>
+  </section>
+
+  <section class="card" id="fileListCard" style="display:none">
+    <div class="file-head">
+      <h2>文件列表（<span id="fileCount">0</span>）</h2>
+      <span class="file-head-sum" id="fileSum"></span>
+    </div>
+    <ul id="fileList" class="file-list"></ul>
+  </section>
+
+  <footer>
+    <p>状态：<span id="status">就绪</span></p>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

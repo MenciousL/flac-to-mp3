@@ -1,0 +1,223 @@
+/* ===== Bilibili 风格主题：主色 #FB7299 粉 / #00AEEC 蓝 / 白底 ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: #f4f5f7;
+  min-height: 100vh;
+  color: #18191c;
+  padding: 0 16px 30px;
+}
+
+/* 顶部导航栏（B站风格） */
+.nav {
+  background: #fff;
+  border-bottom: 1px solid #e3e5e7;
+  margin: 0 -16px 12px;
+}
+.nav-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+}
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo-badge {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fb7299, #fc8bab);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px;
+}
+.logo-text { font-size: 16px; font-weight: 700; color: #fb7299; }
+.nav-chip {
+  font-size: 11px;
+  color: #fb7299;
+  background: rgba(251, 114, 153, 0.1);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.container { max-width: 860px; margin: 0 auto; }
+
+.card {
+  background: #fff;
+  border: 1px solid #e3e5e7;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.upload-card {
+  text-align: center;
+  border: 2px dashed #fb7299;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fff;
+}
+.upload-card:hover, .upload-card.dragging {
+  border-color: #fb7299;
+  background: rgba(251, 114, 153, 0.04);
+}
+.upload-icon { font-size: 30px; margin-bottom: 4px; }
+.upload-title { font-size: 14px; margin-bottom: 8px; color: #61666d; }
+.hint { color: #9499a0; font-size: 11px; margin-top: 8px; }
+.hint b { color: #fb7299; }
+
+.options-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.options-card label { font-size: 14px; color: #61666d; }
+
+/* 输出文件夹选择 */
+.folder-card { padding: 10px 18px; }
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.folder-row label { font-size: 14px; color: #61666d; font-weight: 600; white-space: nowrap; }
+.folder-row select {
+  flex: 1;
+  min-width: 220px;
+  background: #fff;
+  color: #18191c;
+  border: 1px solid #e3e5e7;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  outline: none;
+}
+.folder-row select:focus { border-color: #fb7299; }
+.folder-row input[type="text"] {
+  flex: 1;
+  min-width: 220px;
+  padding: 8px 10px;
+  border: 1px solid #e3e5e7;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  color: #18191c;
+}
+.folder-row input[type="text"]:focus { border-color: #fb7299; }
+
+/* 高级设置（QQ 音乐密钥） */
+.advanced-card { padding: 10px 18px; }
+.adv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 13px;
+  color: #61666d;
+  padding: 4px 0;
+  user-select: none;
+}
+.adv-head:hover { color: #fb7299; }
+.adv-arrow { font-size: 12px; color: #9499a0; }
+#advBody { padding-top: 8px; }
+#qqStatus { margin-bottom: 8px; line-height: 1.7; }
+#qqStatus b { color: #fb7299; }
+#ekeyInput { font-family: Consolas, monospace; font-size: 12px; }
+
+select {
+  background: #fff;
+  color: #18191c;
+  border: 1px solid #e3e5e7;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  flex: 1;
+  min-width: 200px;
+  outline: none;
+}
+select:focus { border-color: #fb7299; }
+
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: #fff;
+  font-weight: 600;
+}
+.btn.primary { background: #fb7299; }
+.btn.primary:hover { background: #e95d87; }
+.btn.accent { background: linear-gradient(135deg, #fb7299, #fc8bab); }
+.btn.accent:hover { background: linear-gradient(135deg, #e95d87, #f87ca0); }
+.btn.accent:disabled { background: #ccc; cursor: not-allowed; }
+.btn.ghost { background: #fff; border: 1px solid #e3e5e7; color: #61666d; }
+.btn.ghost:hover { border-color: #fb7299; color: #fb7299; }
+.btn.mini { padding: 4px 10px; font-size: 12px; }
+
+h2 { font-size: 16px; color: #18191c; margin: 0; }
+
+.file-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.file-head-sum { font-size: 12px; color: #9499a0; }
+
+.file-list { list-style: none; }
+.file-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px solid #f1f2f3;
+  font-size: 14px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin: 2px 0;
+}
+/* 行内背景进度条 */
+.row-bar {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: rgba(251, 114, 153, 0.12);
+  transition: width 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.row-bar.done { background: rgba(0, 174, 236, 0.15); }
+.row-bar.fail { background: rgba(251, 114, 153, 0.2); }
+.file-row > * { position: relative; z-index: 1; }
+
+.fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #18191c; }
+.fsize { color: #9499a0; font-size: 12px; width: 62px; text-align: right; flex-shrink: 0; }
+
+.row-status {
+  font-size: 12px;
+  width: 88px;
+  text-align: right;
+  flex-shrink: 0;
+  color: #9499a0;
+  white-space: nowrap;
+}
+.row-status.uploading { color: #fb7299; }
+.row-status.done { color: #00aeec; font-weight: 700; }
+.row-status.fail { color: #fb7299; font-weight: 700; }
+.row-dl { flex-shrink: 0; text-decoration: none; }
+
+footer {
+  text-align: center;
+  color: #9499a0;
+  font-size: 13px;
+  padding: 10px;
+}
+footer span { color: #18191c; }
+.footer-open { margin-left: 8px; }
